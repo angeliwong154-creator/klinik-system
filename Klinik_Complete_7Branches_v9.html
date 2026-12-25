@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Klinik Sihat Bersama — Clinic Management System</title>
+<style>
+  :root {
+    --primary: #1B4965;
+    --accent: #0F9D8A;
+    --bg: #F4F7FA;
+    --card: #FFFFFF;
+    --text: #1E293B;
+    --muted: #64748B;
+    --border: #E2E8F0;
+    --red-bg: #FEF2F2; --red-txt: #B91C1C;
+    --green-bg: #ECFDF5; --green-txt: #047857;
+    --amber-bg: #FFFBEB; --amber-txt: #B45309;
+    --blue-bg: #E0F2FE; --blue-txt: #0369A1;
+    --slate-bg: #F1F5F9; --slate-txt: #475569;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: var(--bg); color: var(--text); line-height: 1.5; }
+  header { background: var(--primary); color: #fff; padding: 14px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+  .brand h1 { font-size: 1.16rem; letter-spacing: 0.2px; }
+  .brand p { font-size: 0.77rem; color: #CBD5E1; }
+  .mode-switch { display: flex; background: rgba(255,255,255,0.14); padding: 4px; border-radius: 10px; gap: 4px; }
+  .mode-switch button { background: transparent; color: #E2E8F0; border: none; padding: 7px 16px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.83rem; transition: 0.2s; }
+  .mode-switch button.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.15); }
+
+  .subnav { background: #235A7A; padding: 8px 24px; display: flex; gap: 6px; flex-wrap: wrap; }
+  .subnav button { background: rgba(255,255,255,0.12); color: #fff; border: none; padding: 7px 14px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 0.83rem; }
+  .subnav button.active { background: var(--accent); }
+
+  .control-bar { background: #EBF4F8; padding: 9px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 0.82rem; }
+  .branch-filter-box { display: flex; align-items: center; gap: 8px; background: #fff; padding: 4px 10px; border-radius: 8px; border: 1px solid #94A3B8; }
+  .branch-filter-box select { border: none; font-weight: 700; color: var(--primary); background: transparent; padding: 2px 4px; width: auto; font-size: 0.84rem; cursor: pointer; }
+  .sheet-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sheet-controls input { padding: 5px 10px; border: 1px solid #CBD5E1; border-radius: 6px; width: 240px; font-size: 0.8rem; }
+  .btn-sm { padding: 6px 11px; border-radius: 6px; border: none; cursor: pointer; font-weight: 600; font-size: 0.8rem; text-decoration: none; display: inline-block; }
+  .btn-sheet { background: #188038; color: #fff; }
+  .btn-save { background: var(--primary); color: #fff; }
+
+  main { max-width: 1160px; margin: 20px auto; padding: 0 16px 50px; }
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+  .tab { display: none; }
+  .tab.active { display: block; }
+  .grid { display: grid; grid-template-columns: 1fr 1.42fr; gap: 18px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); margin-bottom: 16px; }
+  .card h2 { font-size: 1.05rem; color: var(--primary); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .sub { font-size: 0.81rem; color: var(--muted); margin-top: -6px; margin-bottom: 12px; }
+  label { display: block; font-size: 0.81rem; font-weight: 600; margin-top: 10px; margin-bottom: 4px; color: #334155; }
+  input, select { width: 100%; padding: 8px 10px; border: 1px solid #CBD5E1; border-radius: 6px; font-size: 0.87rem; background: #fff; }
+  .other-input { display: none; margin-top: 6px; background: #F0FDF4; border: 1px dashed var(--accent); }
+  .upload-group { margin-top: 8px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .upload-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #E2E8F0; font-size: 0.82rem; }
+  .upload-row:last-child { border-bottom: none; }
+  .upload-row input[type="file"] { width: 205px; padding: 4px; font-size: 0.76rem; border: 1px solid #CBD5E1; background: #fff; }
+  .check-group { margin-top: 10px; background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; }
+  .check-item { display: flex; align-items: center; gap: 8px; font-size: 0.83rem; margin: 4px 0; }
+  .check-item input { width: auto; }
+  .btn { background: var(--accent); color: #fff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 14px; width: 100%; font-size: 0.9rem; }
+  .btn:hover { opacity: 0.92; }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-outline { background: #F0FDF4; color: var(--accent); border: 1px dashed var(--accent); padding: 7px 12px; border-radius: 7px; font-weight: 700; cursor: pointer; font-size: 0.8rem; margin-top: 8px; width: 100%; }
+  .btn-outline:hover { background: #DCFCE7; }
+  .btn-danger { background: #DC2626; color: #fff; border: none; padding: 4px 9px; border-radius: 5px; font-size: 0.74rem; cursor: pointer; font-weight: 600; }
+  .rx-box { background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-top: 6px; }
+  .rx-row { display: grid; grid-template-columns: 1fr 72px 32px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .rx-row:last-child { margin-bottom: 0; }
+  .rx-del { background: #FEE2E2; color: #B91C1C; border: none; border-radius: 6px; height: 34px; cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+  .rx-del:hover { background: #FECACA; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.81rem; margin-top: 6px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); }
+  th { background: #F1F5F9; color: var(--primary); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.71rem; font-weight: 700; }
+  .b-ok { background: var(--green-bg); color: var(--green-txt); }
+  .b-bad { background: var(--red-bg); color: var(--red-txt); }
+  .b-warn { background: var(--amber-bg); color: var(--amber-txt); }
+  .b-blue { background: var(--blue-bg); color: var(--blue-txt); }
+  .b-muted { background: var(--slate-bg); color: var(--slate-txt); }
+  .alert-box { padding: 10px 12px; border-radius: 8px; font-size: 0.82rem; margin-top: 10px; display: none; }
+  .alert-red { background: var(--red-bg); color: var(--red-txt); border: 1px solid #FECACA; }
+  .alert-green { background: var(--green-bg); color: var(--green-txt); border: 1px solid #A7F3D0; }
+  .kpi-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .kpi { background: #F8FAFC; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+  .kpi span { font-size: 0.74rem; color: var(--muted); display: block; }
+  .kpi strong { font-size: 1.08rem; color: var(--primary); }
+  .toast { position: fixed; bottom: 20px; right: 20px; background: #0F172A; color: #fff; padding: 12px 18px; border-radius: 8px; font-size: 0.84rem; display: none; z-index: 99; max-width: 460px; box-shadow: 0 4px 14px rgba(0,0,0,0.2); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>Klinik Sihat Bersama Sdn Bhd</h1>
+    <p>Integrated Cloud Clinic Management System • Penang</p>
+  </div>
+  <div class="mode-switch">
+    <button id="mode-staff" class="active" onclick="switchPortalMode('staff')">Staff Portal</button>
+    <button id="mode-patient" onclick="switchPortalMode('patient')">Patient Portal</button>
+  </div>
+</header>
+
+<!-- STAFF NAVIGATION -->
+<div id="staffSubnav" class="subnav">
+  <button id="btn-appt" class="active" onclick="switchTab('appt')">Appointments</button>
+  <button id="btn-ehr" onclick="switchTab('ehr')">Shared EHR</button>
+  <button id="btn-med" onclick="switchTab('med')">Pharmacy Stock</button>
+  <button id="btn-ins" onclick="switchTab('ins')">Billing &amp; Insurance</button>
+  <button id="btn-sec" onclick="switchTab('sec')">Staff Access</button>
+</div>
+
+<!-- CONTROL BAR -->
+<div id="staffControlBar" class="control-bar">
+  <div class="branch-filter-box">
+    <span><strong>Branch:</strong></span>
+    <select id="globalBranchFilter" onchange="applyBranchFilter()">
+      <option value="ALL">All 7 Branches (Head Office)</option>
+            <option>George Town — Main (Komtar)</option>
+            <option>George Town — Pulau Tikus</option>
+            <option>Bayan Lepas — FTZ</option>
+            <option>Bayan Lepas — Queensbay</option>
+            <option>Bayan Lepas — Sungai Ara</option>
+            <option>Butterworth — Raja Uda</option>
+            <option>Butterworth — Seberang Jaya</option>
+    </select>
+  </div>
+  <div class="sheet-controls">
+    <span id="syncStatus" class="badge b-warn">Offline Mode</span>
+    <input type="text" id="scriptUrl" placeholder="Cloud Sync Endpoint URL...">
+    <button class="btn-sm btn-save" onclick="saveScriptUrl()">Connect</button>
+    <a class="btn-sm btn-sheet" href="https://docs.google.com/spreadsheets/d/1fBSTAPWzuyIoIZlXtss_kjf8Gy7RKaMbQisbt5egvjY/edit" target="_blank">Database Sheet ↗</a>
+  </div>
+</div>
+
+<main>
+  <!-- ========================================================= -->
+  <!-- VIEW 1: CLINIC STAFF PORTAL                               -->
+  <!-- ========================================================= -->
+  <div id="view-staff" class="view-section active">
+
+    <!-- TAB 1: APPOINTMENTS -->
+    <section id="tab-appt" class="tab active">
+      <div class="grid">
+        <div class="card">
+          <h2>New Appointment</h2>
+          <form onsubmit="addAppointment(event, 'staff')">
+            <label>Patient IC / Passport Number</label>
+            <input type="text" id="aIC" placeholder="e.g. 950504-07-5128" required>
+            <label>Patient Full Name</label>
+            <input type="text" id="aName" placeholder="e.g. Nurul Aina" required>
+            <label>Phone Number</label>
+            <input type="text" id="aPhone" placeholder="e.g. 012-8889900" required>
+            <label>Branch</label>
+            <select id="aBranch" onchange="updateDoctors('aBranch','aDoc')">
+            <option>George Town — Main (Komtar)</option>
+            <option>George Town — Pulau Tikus</option>
+            <option>Bayan Lepas — FTZ</option>
+            <option>Bayan Lepas — Queensbay</option>
+            <option>Bayan Lepas — Sungai Ara</option>
+            <option>Butterworth — Raja Uda</option>
+            <option>Butterworth — Seberang Jaya</option>
+            </select>
+            <label>Attending Doctor</label>
+            <select id="aDoc"></select>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div><label>Date</label><input type="date" id="aDate" value="2026-12-16" required></div>
+              <div>
+                <label>Time</label>
+                <select id="aTime">
+                  <option>09:30 AM</option><option>11:00 AM</option><option>02:30 PM</option><option>04:30 PM</option>
+                </select>
+              </div>
+            </div>
+            <label>Panel / Insurer</label>
+            <select id="aPanel">
+              <option>Self-Pay</option><option>AIA Malaysia</option><option>Prudential</option><option>Great Eastern</option><option>Intel Penang</option>
+            </select>
+            <div class="check-group">
+              <div class="check-item">
+                <input type="checkbox" id="aRemind" checked>
+                <span>Send automated SMS/WhatsApp reminder (24h prior)</span>
+              </div>
+            </div>
+            <button type="submit" class="btn">Confirm Appointment</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Appointment Schedule <span id="apptFilterBadge" class="badge b-blue">All 7 Branches</span></h2>
+          <table>
+            <thead><tr><th>ID</th><th>Date &amp; Time</th><th>Patient (IC / Passport)</th><th>Branch &amp; Doctor</th><th>Reminder</th></tr></thead>
+            <tbody id="apptTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: SHARED EHR & MULTI-MEDICATION DISPENSE -->
+    <section id="tab-ehr" class="tab">
+      <div class="grid">
+        <div class="card">
+          <h2>Consultation &amp; Prescription</h2>
+          <form onsubmit="addEHR(event)">
+            <label>Patient IC / Passport Number</label>
+            <input type="text" id="eIC" value="950504-07-5128" required>
+            <label>Patient Name</label>
+            <input type="text" id="eName" value="Ahmad Faizal" required>
+            <label>Branch Visited</label>
+            <select id="eBranch" onchange="refreshAllRxDropdowns()">
+            <option>George Town — Main (Komtar)</option>
+            <option>George Town — Pulau Tikus</option>
+            <option>Bayan Lepas — FTZ</option>
+            <option>Bayan Lepas — Queensbay</option>
+            <option>Bayan Lepas — Sungai Ara</option>
+            <option>Butterworth — Raja Uda</option>
+            <option>Butterworth — Seberang Jaya</option>
+            </select>
+
+            <label>Test / Lab Result</label>
+            <select id="eTestSel" onchange="toggleOther('eTestSel','eTestOther')">
+              <option value="Full Blood Count (Normal)">Full Blood Count (Normal)</option>
+              <option value="Fasting Lipid Profile (Optimal)">Fasting Lipid Profile (Optimal)</option>
+              <option value="Blood Glucose / HbA1c Test">Blood Glucose / HbA1c Test</option>
+              <option value="Dengue NS1 Antigen (Negative)">Dengue NS1 Antigen (Negative)</option>
+              <option value="Urine FEME (Normal)">Urine FEME (Normal)</option>
+              <option value="No Lab Test Required">No Lab Test Required</option>
+              <option value="__OTHER__">Other...</option>
+            </select>
+            <input type="text" id="eTestOther" class="other-input" placeholder="Enter test / lab result...">
+
+            <label>Diagnosis</label>
+            <select id="eDiagSel" onchange="toggleOther('eDiagSel','eDiagOther')">
+              <option value="Upper Respiratory Tract Infection (URTI)">Upper Respiratory Tract Infection (URTI)</option>
+              <option value="Mild Allergic Rhinitis">Mild Allergic Rhinitis</option>
+              <option value="Acute Gastritis">Acute Gastritis</option>
+              <option value="Hypertension Follow-Up">Hypertension Follow-Up</option>
+              <option value="Type 2 Diabetes Follow-Up">Type 2 Diabetes Follow-Up</option>
+              <option value="Viral Fever">Viral Fever</option>
+              <option value="__OTHER__">Other...</option>
+            </select>
+            <input type="text" id="eDiagOther" class="other-input" placeholder="Enter diagnosis...">
+
+            <label>Medications Dispensed</label>
+            <div class="rx-box">
+              <div id="rxRowsContainer"></div>
+              <button type="button" class="btn-outline" onclick="addRxRow()">+ Add Medication</button>
+            </div>
+
+            <button type="submit" class="btn">Save Clinical Record &amp; Dispense</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Patient Medical History</h2>
+          <input type="text" id="ehrSearch" placeholder="Search by IC / Passport or Patient Name..." oninput="filterEHR()" style="margin-bottom:10px;">
+          <table>
+            <thead><tr><th>Date</th><th>Patient (IC)</th><th>Branch</th><th>Test &amp; Medications</th><th>Status</th></tr></thead>
+            <tbody id="ehrTable">
+              <tr><td>2026-11-28</td><td><strong>Ahmad Faizal</strong><br>950504-07-5128</td><td><span class="badge b-blue">George Town — Main (Komtar)</span></td><td>FBC (Normal)<br><em>Rx: Paracetamol 500mg (x1), Loratadine 10mg (x1)</em></td><td><span class="badge b-ok">Shared</span></td></tr>
+              <tr><td>2026-12-04</td><td><strong>Ahmad Faizal</strong><br>950504-07-5128</td><td><span class="badge b-blue">Bayan Lepas — Queensbay</span></td><td><em>Retrieved 28-Nov FBC</em><br><em>Rx: Cetirizine 10mg (x1)</em></td><td><span class="badge b-ok">Shared</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: PHARMACY STOCK -->
+    <section id="tab-med" class="tab">
+      <div class="grid">
+        <div class="card">
+          <h2>Stock Receiving &amp; Batch Entry</h2>
+          <form onsubmit="addMedication(event)">
+            <label>Medication</label>
+            <select id="mNameSelect" onchange="toggleNewMedMode()" required>
+              <option value="Paracetamol 500mg">Paracetamol 500mg</option>
+              <option value="Amoxicillin 500mg">Amoxicillin 500mg</option>
+              <option value="Metformin 500mg">Metformin 500mg</option>
+              <option value="Loratadine 10mg">Loratadine 10mg</option>
+              <option value="Omeprazole 20mg">Omeprazole 20mg</option>
+              <option value="Amlodipine 5mg">Amlodipine 5mg</option>
+              <option value="Ibuprofen 400mg">Ibuprofen 400mg</option>
+              <option value="Salbutamol Inhaler">Salbutamol Inhaler</option>
+              <option value="Cetirizine 10mg">Cetirizine 10mg</option>
+              <option value="Atorvastatin 20mg">Atorvastatin 20mg</option>
+              <option value="__NEW__">+ Add New Medication...</option>
+            </select>
+
+            <input type="text" id="mNameNew" class="other-input" placeholder="Enter medication name...">
+
+            <label>Branch</label>
+            <select id="mBranch">
+            <option>George Town — Main (Komtar)</option>
+            <option>George Town — Pulau Tikus</option>
+            <option>Bayan Lepas — FTZ</option>
+            <option>Bayan Lepas — Queensbay</option>
+            <option>Bayan Lepas — Sungai Ara</option>
+            <option>Butterworth — Raja Uda</option>
+            <option>Butterworth — Seberang Jaya</option>
+            </select>
+
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div>
+                <label>Quantity Received (Boxes)</label>
+                <input type="number" id="mStock" value="20" min="1" required>
+              </div>
+              <div>
+                <label>Reorder Level</label>
+                <input type="number" id="mReorder" value="15" min="1" required>
+              </div>
+            </div>
+
+            <label>Batch Expiry Date</label>
+            <input type="date" id="mExpiry" value="2027-12-15" required>
+            <button type="submit" class="btn">Record Stock Batch</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Pharmacy Inventory <span id="medFilterBadge" class="badge b-blue">All 7 Branches</span></h2>
+          <div style="max-height: 520px; overflow-y: auto;">
+            <table>
+              <thead><tr><th>Batch &amp; Medication</th><th>Branch</th><th>Batch / Reorder</th><th>Expiry</th><th>Status</th></tr></thead>
+              <tbody id="medTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BILLING & INSURANCE -->
+    <section id="tab-ins" class="tab">
+      <div class="kpi-strip">
+        <div class="kpi"><span>Total Takings</span><strong id="totalTakings">RM 505</strong></div>
+        <div class="kpi"><span>Branch Scope</span><strong id="insScope">All 7 Branches</strong></div>
+        <div class="kpi"><span>Incomplete Claims</span><strong id="blockedCount">1 Claim</strong></div>
+      </div>
+      <div class="grid">
+        <div class="card">
+          <h2>Billing &amp; Insurance Claim</h2>
+          <form onsubmit="addClaim(event)">
+            <label>Patient Name</label>
+            <input type="text" id="cName" placeholder="e.g. Wong Mei Mei" required>
+            <label>Branch</label>
+            <select id="cBranch">
+            <option>George Town — Main (Komtar)</option>
+            <option>George Town — Pulau Tikus</option>
+            <option>Bayan Lepas — FTZ</option>
+            <option>Bayan Lepas — Queensbay</option>
+            <option>Bayan Lepas — Sungai Ara</option>
+            <option>Butterworth — Raja Uda</option>
+            <option>Butterworth — Seberang Jaya</option>
+            </select>
+            <label>Payer / Insurer</label>
+            <select id="cPayer">
+              <option>AIA Malaysia</option><option>Prudential</option><option>Great Eastern</option><option>Allianz Malaysia</option><option>Intel Penang (Corporate)</option><option>Self-Pay (Cash/Card)</option>
+            </select>
+            <label>Amount (RM)</label>
+            <input type="number" id="cAmt" value="260" min="1" required>
+
+            <label>Supporting Documents (Photo / PDF)</label>
+            <div class="upload-group">
+              <div class="upload-row">
+                <span>1. Patient IC / Policy Copy</span>
+                <input type="file" id="fileIC" accept="image/*,.pdf">
+              </div>
+              <div class="upload-row">
+                <span>2. Guarantee Letter (GL) / Panel Card</span>
+                <input type="file" id="fileGL" accept="image/*,.pdf">
+              </div>
+              <div class="upload-row">
+                <span>3. Signed Doctor Notes &amp; Rx</span>
+                <input type="file" id="fileRx" accept="image/*,.pdf">
+              </div>
+              <div class="upload-row">
+                <span>4. Itemized Medical Invoice</span>
+                <input type="file" id="fileInv" accept="image/*,.pdf">
+              </div>
+            </div>
+
+            <div id="claimWarning" class="alert-box alert-red"><strong>Submission Blocked:</strong> All 4 supporting documents are required prior to claim submission.</div>
+            <div id="claimSuccess" class="alert-box alert-green"><strong>Documents Verified:</strong> Claim submitted and archived.</div>
+
+            <button type="submit" id="claimSubmitBtn" class="btn">Submit Claim</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Billing &amp; Claims Log <span id="insFilterBadge" class="badge b-blue">All 7 Branches</span></h2>
+          <table>
+            <thead><tr><th>ID</th><th>Patient &amp; Branch</th><th>Payer</th><th>RM</th><th>Status</th></tr></thead>
+            <tbody id="claimTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: STAFF & LOCUM ACCESS -->
+    <section id="tab-sec" class="tab">
+      <div class="grid">
+        <div class="card">
+          <h2>Provision Staff / Locum Account</h2>
+          <form onsubmit="addStaff(event)">
+            <label>Staff / Locum Name</label>
+            <input type="text" id="sName" placeholder="e.g. Dr. Amirul (Locum)" required>
+            <label>Role</label>
+            <select id="sRole">
+              <option>Locum Doctor (Temporary)</option><option>Permanent Doctor</option><option>Clinic Supervisor</option><option>Front-Counter Staff</option>
+            </select>
+            <label>Assigned Branch</label>
+            <select id="sBranch">
+            <option>George Town — Main (Komtar)</option>
+            <option>George Town — Pulau Tikus</option>
+            <option>Bayan Lepas — FTZ</option>
+            <option>Bayan Lepas — Queensbay</option>
+            <option>Bayan Lepas — Sungai Ara</option>
+            <option>Butterworth — Raja Uda</option>
+            <option>Butterworth — Seberang Jaya</option>
+            </select>
+            <label>Access Expiry Date</label>
+            <input type="date" id="sExpiry" value="2026-12-18" required>
+            <button type="submit" class="btn">Create Account</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Active Accounts <span id="secFilterBadge" class="badge b-blue">All 7 Branches</span></h2>
+          <table>
+            <thead><tr><th>User &amp; Role</th><th>Branch</th><th>Expiry Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="staffTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: PATIENT PORTAL                                    -->
+  <!-- ========================================================= -->
+  <div id="view-patient" class="view-section">
+    <div class="grid">
+      <div class="card">
+        <h2>Book an Appointment</h2>
+        <form onsubmit="addAppointment(event, 'patient')">
+          <label>IC / Passport Number</label>
+          <input type="text" id="pIC" placeholder="e.g. 980315-07-5210" required>
+          <label>Full Name</label>
+          <input type="text" id="pName" placeholder="e.g. Lim Wei Jie" required>
+          <label>Mobile Number</label>
+          <input type="text" id="pPhone" placeholder="e.g. 012-5556789" required>
+          <label>Clinic Branch</label>
+          <select id="pBranch" onchange="updateDoctors('pBranch','pDoc')">
+            <option>George Town — Main (Komtar)</option>
+            <option>George Town — Pulau Tikus</option>
+            <option>Bayan Lepas — FTZ</option>
+            <option>Bayan Lepas — Queensbay</option>
+            <option>Bayan Lepas — Sungai Ara</option>
+            <option>Butterworth — Raja Uda</option>
+            <option>Butterworth — Seberang Jaya</option>
+          </select>
+          <label>Preferred Doctor</label>
+          <select id="pDoc"></select>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div><label>Preferred Date</label><input type="date" id="pDate" value="2026-12-16" required></div>
+            <div>
+              <label>Preferred Time</label>
+              <select id="pTime">
+                <option>09:30 AM</option><option>11:00 AM</option><option>02:30 PM</option><option>04:30 PM</option>
+              </select>
+            </div>
+          </div>
+          <label>Insurance / Corporate Panel</label>
+          <select id="pPanel">
+            <option>Self-Pay</option><option>AIA Malaysia</option><option>Prudential</option><option>Great Eastern</option><option>Intel Penang</option>
+          </select>
+          <div class="check-group">
+            <div class="check-item">
+              <input type="checkbox" id="pRemind" checked>
+              <span>Receive SMS/WhatsApp appointment reminder (24h prior)</span>
+            </div>
+          </div>
+          <button type="submit" class="btn">Confirm Booking</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Lab &amp; Test Results</h2>
+        <p class="sub">Verify your identity with a 6-digit SMS OTP to access your clinical records.</p>
+        <div id="pOtpGate">
+          <label>IC / Passport Number</label>
+          <input type="text" id="pResIC" value="950504-07-5128">
+          <button type="button" class="btn" style="background:var(--primary);" onclick="sendPatientOTP()">Send 6-Digit OTP</button>
+          <div id="pOtpBox" style="display:none; margin-top:12px; background:#ECFDF5; padding:10px; border-radius:8px; font-size:0.84rem; border:1px dashed var(--accent);">
+            SMS verification code sent: <strong>482910</strong>
+            <input type="text" id="pOtpInput" placeholder="Enter 6-digit code" style="margin-top:8px;">
+            <button type="button" class="btn" onclick="verifyPatientOTP()">Verify &amp; View Results</button>
+          </div>
+        </div>
+        <div id="pResTable" style="display:none; margin-top:12px;">
+          <span class="badge b-ok" style="margin-bottom:8px;">Verified — Ahmad Faizal</span>
+          <table>
+            <thead><tr><th>Date</th><th>Branch</th><th>Test</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>2026-11-28</td><td>George Town — Main</td><td>Full Blood Count (Normal)</td><td><span class="badge b-ok">Released</span></td></tr>
+              <tr><td>2026-12-04</td><td>Bayan Lepas — Queensbay</td><td>HbA1c Screening</td><td><span class="badge b-warn">Pending Doctor Review</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const branchDoctors = {
+    "George Town — Main (Komtar)": ["Dr. Noraini binti Hassan (Founder)", "Dr. Tan Wei Ming"],
+    "George Town — Pulau Tikus": ["Dr. Kavitha Subramaniam", "Dr. Ong Chun Kit"],
+    "Bayan Lepas — FTZ": ["Dr. Lim Jia Hao", "Dr. Nurul Huda binti Aziz"],
+    "Bayan Lepas — Queensbay": ["Dr. Suresh Kumar", "Dr. Melissa Wong"],
+    "Bayan Lepas — Sungai Ara": ["Dr. Farhan bin Razak"],
+    "Butterworth — Raja Uda": ["Dr. Chong Mei Fen", "Dr. Amirul Hakim"],
+    "Butterworth — Seberang Jaya": ["Dr. Revathi Nair"]
+  };
+
+  let apptCount = 4, ehrCount = 3, medCount = 38, claimCount = 5, staffCount = 4;
+
+  let appointments = [
+    { id: 'APT-001', date: '2026-12-09', time: '09:30 AM', branch: 'George Town — Main (Komtar)', doc: 'Dr. Noraini binti Hassan', ic: '950504-07-5128', name: 'Ahmad Faizal', remind: 'Yes' },
+    { id: 'APT-002', date: '2026-12-09', time: '11:00 AM', branch: 'Bayan Lepas — FTZ', doc: 'Dr. Lim Jia Hao', ic: '880912-07-5322', name: 'Tan Mei Ling', remind: 'Yes' },
+    { id: 'APT-003', date: '2026-12-10', time: '02:30 PM', branch: 'Butterworth — Raja Uda', doc: 'Dr. Chong Mei Fen', ic: 'A54892103', name: 'Kavitha Raj', remind: 'Yes' }
+  ];
+
+  let inventory = [
+    {
+        "id": "MED-001",
+        "name": "Paracetamol 500mg",
+        "branch": "George Town — Main (Komtar)",
+        "stock": 8,
+        "reorder": 20,
+        "expiry": "2027-01-25"
+    },
+    {
+        "id": "MED-002",
+        "name": "Paracetamol 500mg",
+        "branch": "George Town — Main (Komtar)",
+        "stock": 45,
+        "reorder": 20,
+        "expiry": "2027-08-15"
+    },
+    {
+        "id": "MED-003",
+        "name": "Amoxicillin 500mg",
+        "branch": "George Town — Main (Komtar)",
+        "stock": 24,
+        "reorder": 15,
+        "expiry": "2027-06-15"
+    },
+    {
+        "id": "MED-004",
+        "name": "Loratadine 10mg",
+        "branch": "George Town — Main (Komtar)",
+        "stock": 30,
+        "reorder": 15,
+        "expiry": "2027-09-20"
+    },
+    {
+        "id": "MED-005",
+        "name": "Omeprazole 20mg",
+        "branch": "George Town — Main (Komtar)",
+        "stock": 28,
+        "reorder": 15,
+        "expiry": "2027-07-10"
+    },
+    {
+        "id": "MED-006",
+        "name": "Amlodipine 5mg",
+        "branch": "George Town — Main (Komtar)",
+        "stock": 40,
+        "reorder": 20,
+        "expiry": "2027-11-30"
+    },
+    {
+        "id": "MED-007",
+        "name": "Paracetamol 500mg",
+        "branch": "George Town — Pulau Tikus",
+        "stock": 35,
+        "reorder": 20,
+        "expiry": "2027-08-10"
+    },
+    {
+        "id": "MED-008",
+        "name": "Amoxicillin 500mg",
+        "branch": "George Town — Pulau Tikus",
+        "stock": 25,
+        "reorder": 15,
+        "expiry": "2027-06-15"
+    },
+    {
+        "id": "MED-009",
+        "name": "Loratadine 10mg",
+        "branch": "George Town — Pulau Tikus",
+        "stock": 10,
+        "reorder": 15,
+        "expiry": "2027-09-12"
+    },
+    {
+        "id": "MED-010",
+        "name": "Cetirizine 10mg",
+        "branch": "George Town — Pulau Tikus",
+        "stock": 22,
+        "reorder": 15,
+        "expiry": "2027-10-05"
+    },
+    {
+        "id": "MED-011",
+        "name": "Ibuprofen 400mg",
+        "branch": "George Town — Pulau Tikus",
+        "stock": 30,
+        "reorder": 15,
+        "expiry": "2027-07-22"
+    },
+    {
+        "id": "MED-012",
+        "name": "Paracetamol 500mg",
+        "branch": "Bayan Lepas — FTZ",
+        "stock": 50,
+        "reorder": 25,
+        "expiry": "2027-09-01"
+    },
+    {
+        "id": "MED-013",
+        "name": "Amoxicillin 500mg",
+        "branch": "Bayan Lepas — FTZ",
+        "stock": 12,
+        "reorder": 20,
+        "expiry": "2027-01-20"
+    },
+    {
+        "id": "MED-014",
+        "name": "Amoxicillin 500mg",
+        "branch": "Bayan Lepas — FTZ",
+        "stock": 30,
+        "reorder": 20,
+        "expiry": "2027-10-10"
+    },
+    {
+        "id": "MED-015",
+        "name": "Ibuprofen 400mg",
+        "branch": "Bayan Lepas — FTZ",
+        "stock": 26,
+        "reorder": 15,
+        "expiry": "2027-08-18"
+    },
+    {
+        "id": "MED-016",
+        "name": "Omeprazole 20mg",
+        "branch": "Bayan Lepas — FTZ",
+        "stock": 18,
+        "reorder": 15,
+        "expiry": "2027-05-30"
+    },
+    {
+        "id": "MED-017",
+        "name": "Salbutamol Inhaler",
+        "branch": "Bayan Lepas — FTZ",
+        "stock": 14,
+        "reorder": 10,
+        "expiry": "2027-11-15"
+    },
+    {
+        "id": "MED-018",
+        "name": "Paracetamol 500mg",
+        "branch": "Bayan Lepas — Queensbay",
+        "stock": 42,
+        "reorder": 20,
+        "expiry": "2027-08-25"
+    },
+    {
+        "id": "MED-019",
+        "name": "Loratadine 10mg",
+        "branch": "Bayan Lepas — Queensbay",
+        "stock": 28,
+        "reorder": 15,
+        "expiry": "2027-09-14"
+    },
+    {
+        "id": "MED-020",
+        "name": "Cetirizine 10mg",
+        "branch": "Bayan Lepas — Queensbay",
+        "stock": 24,
+        "reorder": 15,
+        "expiry": "2027-07-19"
+    },
+    {
+        "id": "MED-021",
+        "name": "Omeprazole 20mg",
+        "branch": "Bayan Lepas — Queensbay",
+        "stock": 12,
+        "reorder": 15,
+        "expiry": "2027-06-12"
+    },
+    {
+        "id": "MED-022",
+        "name": "Atorvastatin 20mg",
+        "branch": "Bayan Lepas — Queensbay",
+        "stock": 32,
+        "reorder": 15,
+        "expiry": "2027-12-01"
+    },
+    {
+        "id": "MED-023",
+        "name": "Paracetamol 500mg",
+        "branch": "Bayan Lepas — Sungai Ara",
+        "stock": 38,
+        "reorder": 20,
+        "expiry": "2027-09-10"
+    },
+    {
+        "id": "MED-024",
+        "name": "Omeprazole 20mg",
+        "branch": "Bayan Lepas — Sungai Ara",
+        "stock": 35,
+        "reorder": 20,
+        "expiry": "2027-02-01"
+    },
+    {
+        "id": "MED-025",
+        "name": "Metformin 500mg",
+        "branch": "Bayan Lepas — Sungai Ara",
+        "stock": 44,
+        "reorder": 20,
+        "expiry": "2027-10-20"
+    },
+    {
+        "id": "MED-026",
+        "name": "Amlodipine 5mg",
+        "branch": "Bayan Lepas — Sungai Ara",
+        "stock": 25,
+        "reorder": 15,
+        "expiry": "2027-08-30"
+    },
+    {
+        "id": "MED-027",
+        "name": "Salbutamol Inhaler",
+        "branch": "Bayan Lepas — Sungai Ara",
+        "stock": 9,
+        "reorder": 10,
+        "expiry": "2027-07-15"
+    },
+    {
+        "id": "MED-028",
+        "name": "Paracetamol 500mg",
+        "branch": "Butterworth — Raja Uda",
+        "stock": 48,
+        "reorder": 20,
+        "expiry": "2027-08-20"
+    },
+    {
+        "id": "MED-029",
+        "name": "Amoxicillin 500mg",
+        "branch": "Butterworth — Raja Uda",
+        "stock": 22,
+        "reorder": 15,
+        "expiry": "2027-06-28"
+    },
+    {
+        "id": "MED-030",
+        "name": "Metformin 500mg",
+        "branch": "Butterworth — Raja Uda",
+        "stock": 36,
+        "reorder": 20,
+        "expiry": "2027-11-05"
+    },
+    {
+        "id": "MED-031",
+        "name": "Ibuprofen 400mg",
+        "branch": "Butterworth — Raja Uda",
+        "stock": 14,
+        "reorder": 15,
+        "expiry": "2027-05-18"
+    },
+    {
+        "id": "MED-032",
+        "name": "Cetirizine 10mg",
+        "branch": "Butterworth — Raja Uda",
+        "stock": 29,
+        "reorder": 15,
+        "expiry": "2027-09-25"
+    },
+    {
+        "id": "MED-033",
+        "name": "Paracetamol 500mg",
+        "branch": "Butterworth — Seberang Jaya",
+        "stock": 40,
+        "reorder": 20,
+        "expiry": "2027-09-18"
+    },
+    {
+        "id": "MED-034",
+        "name": "Metformin 500mg",
+        "branch": "Butterworth — Seberang Jaya",
+        "stock": 60,
+        "reorder": 25,
+        "expiry": "2027-01-18"
+    },
+    {
+        "id": "MED-035",
+        "name": "Amlodipine 5mg",
+        "branch": "Butterworth — Seberang Jaya",
+        "stock": 34,
+        "reorder": 20,
+        "expiry": "2027-10-12"
+    },
+    {
+        "id": "MED-036",
+        "name": "Atorvastatin 20mg",
+        "branch": "Butterworth — Seberang Jaya",
+        "stock": 27,
+        "reorder": 15,
+        "expiry": "2027-11-22"
+    },
+    {
+        "id": "MED-037",
+        "name": "Loratadine 10mg",
+        "branch": "Butterworth — Seberang Jaya",
+        "stock": 19,
+        "reorder": 15,
+        "expiry": "2027-08-08"
+    }
+];
+
+  let claims = [
+    { id: 'CLM-001', name: 'Ahmad Faizal', branch: 'George Town — Main (Komtar)', payer: 'AIA Malaysia', amt: 185, complete: true, status: 'READY TO SUBMIT (4/4 Files)' },
+    { id: 'CLM-002', name: 'Tan Mei Ling', branch: 'Bayan Lepas — FTZ', payer: 'Intel Penang', amt: 320, complete: false, status: 'BLOCKED (Missing GL)' }
+  ];
+
+  let staffList = [
+    { id: 'USR-001', name: 'Dr. Noraini', role: 'Permanent Doctor', branch: 'George Town — Main (Komtar)', expiry: 'Permanent', status: 'ACTIVE (2FA)' },
+    { id: 'USR-002', name: 'Dr. Jason (Locum)', role: 'Locum Doctor', branch: 'Butterworth — Raja Uda', expiry: '2026-11-30', status: 'AUTO-EXPIRED' },
+    { id: 'USR-003', name: 'Dr. Priya (Locum)', role: 'Locum Doctor', branch: 'Bayan Lepas — Sungai Ara', expiry: '2026-12-18', status: 'ACTIVE' }
+  ];
+
+  function getTodayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function updateDoctors(branchSelectId, docSelectId) {
+    const br = document.getElementById(branchSelectId).value;
+    const docSel = document.getElementById(docSelectId);
+    docSel.innerHTML = '';
+    (branchDoctors[br] || ["Dr. Noraini binti Hassan"]).forEach(d => {
+      const opt = document.createElement('option');
+      opt.value = d; opt.textContent = d;
+      docSel.appendChild(opt);
+    });
+  }
+
+  function getAvailableMedsForBranch(branch) {
+    const map = {};
+    inventory.forEach(item => {
+      if (item.branch === branch && item.stock > 0) {
+        if (!map[item.name]) map[item.name] = { totalStock: 0, batches: 0 };
+        map[item.name].totalStock += item.stock;
+        map[item.name].batches += 1;
+      }
+    });
+    return Object.keys(map).sort().map(name => ({
+      name,
+      totalStock: map[name].totalStock,
+      batches: map[name].batches
+    }));
+  }
+
+  function populateRxSelect(selectEl, branch, selectedVal = '') {
+    const meds = getAvailableMedsForBranch(branch);
+    selectEl.innerHTML = '';
+    const noneOpt = document.createElement('option');
+    noneOpt.value = 'None';
+    noneOpt.textContent = '-- Select Medication --';
+    selectEl.appendChild(noneOpt);
+
+    if (meds.length === 0) {
+      const emptyOpt = document.createElement('option');
+      emptyOpt.value = 'None';
+      emptyOpt.textContent = '(Out of stock at this branch)';
+      emptyOpt.disabled = true;
+      selectEl.appendChild(emptyOpt);
+    } else {
+      meds.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.name;
+        const batchNote = m.batches > 1 ? `, ${m.batches} batches` : '';
+        opt.textContent = `${m.name} (${m.totalStock} in stock${batchNote})`;
+        selectEl.appendChild(opt);
+      });
+    }
+
+    if (selectedVal && [...selectEl.options].some(o => o.value === selectedVal)) {
+      selectEl.value = selectedVal;
+    } else if (meds.length > 0 && !selectedVal) {
+      selectEl.value = meds[0].name;
+    }
+  }
+
+  function addRxRow(defaultSelectFirst = false) {
+    const container = document.getElementById('rxRowsContainer');
+    const branch = document.getElementById('eBranch').value;
+    const row = document.createElement('div');
+    row.className = 'rx-row';
+
+    const sel = document.createElement('select');
+    sel.className = 'rx-med-select';
+    populateRxSelect(sel, branch, defaultSelectFirst ? '' : 'None');
+
+    const qty = document.createElement('input');
+    qty.type = 'number';
+    qty.className = 'rx-qty-input';
+    qty.min = '1';
+    qty.max = '50';
+    qty.value = '1';
+    qty.title = 'Quantity (Boxes)';
+
+    const delBtn = document.createElement('button');
+    delBtn.type = 'button';
+    delBtn.className = 'rx-del';
+    delBtn.textContent = '×';
+    delBtn.title = 'Remove';
+    delBtn.onclick = () => {
+      if (container.children.length > 1) {
+        row.remove();
+      } else {
+        sel.value = 'None';
+        qty.value = '1';
+      }
+    };
+
+    row.appendChild(sel);
+    row.appendChild(qty);
+    row.appendChild(delBtn);
+    container.appendChild(row);
+  }
+
+  function refreshAllRxDropdowns() {
+    const branch = document.getElementById('eBranch').value;
+    const selects = document.querySelectorAll('.rx-med-select');
+    selects.forEach((sel, idx) => {
+      const prev = sel.value;
+      populateRxSelect(sel, branch, prev);
+      if (idx === 0 && sel.value === 'None' && sel.options.length > 1) {
+        sel.selectedIndex = 1;
+      }
+    });
+  }
+
+  function resetRxRows() {
+    const container = document.getElementById('rxRowsContainer');
+    container.innerHTML = '';
+    addRxRow(true);
+  }
+
+  function switchPortalMode(mode) {
+    document.getElementById('mode-staff').classList.toggle('active', mode === 'staff');
+    document.getElementById('mode-patient').classList.toggle('active', mode === 'patient');
+    document.getElementById('view-staff').classList.toggle('active', mode === 'staff');
+    document.getElementById('view-patient').classList.toggle('active', mode === 'patient');
+    document.getElementById('staffSubnav').style.display = mode === 'staff' ? 'flex' : 'none';
+    document.getElementById('staffControlBar').style.display = mode === 'staff' ? 'flex' : 'none';
+  }
+
+  function toggleOther(selId, inputId) {
+    const sel = document.getElementById(selId).value;
+    const inp = document.getElementById(inputId);
+    if (sel === '__OTHER__') {
+      inp.style.display = 'block'; inp.required = true; inp.focus();
+    } else {
+      inp.style.display = 'none'; inp.required = false; inp.value = '';
+    }
+  }
+
+  function toggleNewMedMode() {
+    const sel = document.getElementById('mNameSelect').value;
+    const inp = document.getElementById('mNameNew');
+    if (sel === '__NEW__') {
+      inp.style.display = 'block'; inp.required = true; inp.focus();
+    } else {
+      inp.style.display = 'none'; inp.required = false; inp.value = '';
+    }
+  }
+
+  function readFileAsBase64(inputId) {
+    return new Promise((resolve) => {
+      const input = document.getElementById(inputId);
+      if (!input || !input.files || input.files.length === 0) { resolve(null); return; }
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = () => {
+        const base64Data = reader.result.split(',')[1];
+        resolve({ name: file.name, mimeType: file.type || 'application/octet-stream', data: base64Data });
+      };
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function getSelectedBranch() { return document.getElementById('globalBranchFilter').value; }
+
+  function applyBranchFilter() {
+    const br = getSelectedBranch();
+    const label = br === 'ALL' ? 'All 7 Branches' : br;
+    ['apptFilterBadge', 'medFilterBadge', 'insFilterBadge', 'secFilterBadge'].forEach(id => document.getElementById(id).textContent = label);
+    document.getElementById('insScope').textContent = label;
+    if (br !== 'ALL') {
+      ['aBranch', 'eBranch', 'mBranch', 'cBranch', 'sBranch'].forEach(id => document.getElementById(id).value = br);
+      updateDoctors('aBranch', 'aDoc');
+      refreshAllRxDropdowns();
+    }
+    renderAll();
+  }
+
+  function renderAll() { renderAppointments(); renderInventory(); renderClaims(); renderStaff(); }
+
+  function renderAppointments() {
+    const br = getSelectedBranch();
+    const tbody = document.getElementById('apptTable');
+    tbody.innerHTML = '';
+    const list = br === 'ALL' ? appointments : appointments.filter(a => a.branch === br);
+    if (!list.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94A3B8;">No appointments found.</td></tr>'; return; }
+    list.forEach(a => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${a.id}</td><td>${a.date}<br>${a.time}</td><td><strong>${a.name}</strong><br>${a.ic}</td><td><span class="badge b-blue">${a.branch}</span><br>${a.doc}</td><td><span class="badge ${a.remind==='Yes'?'b-ok':'b-warn'}">${a.remind}</span></td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderInventory() {
+    const br = getSelectedBranch();
+    const tbody = document.getElementById('medTable');
+    tbody.innerHTML = '';
+    let list = br === 'ALL' ? [...inventory] : inventory.filter(m => m.branch === br);
+    list.sort((a, b) => a.branch.localeCompare(b.branch) || a.name.localeCompare(b.name) || a.expiry.localeCompare(b.expiry));
+    if (!list.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94A3B8;">No stock records found.</td></tr>'; return; }
+
+    const branchMedTotals = {};
+    const branchMedBatches = {};
+    inventory.forEach(m => {
+      const key = `${m.branch}||${m.name.toLowerCase()}`;
+      branchMedTotals[key] = (branchMedTotals[key] || 0) + m.stock;
+      branchMedBatches[key] = (branchMedBatches[key] || 0) + 1;
+    });
+
+    const todayMs = new Date(getTodayStr()).getTime();
+    list.forEach(item => {
+      const key = `${item.branch}||${item.name.toLowerCase()}`;
+      const combinedStock = branchMedTotals[key] || 0;
+      const batchCount = branchMedBatches[key] || 1;
+      const daysLeft = Math.ceil((new Date(item.expiry).getTime() - todayMs) / (1000*60*60*24));
+
+      const isDepleted = item.stock === 0;
+      const lowStock = combinedStock <= item.reorder;
+      const expiring = daysLeft <= 60;
+
+      let badge = '<span class="badge b-ok">OK</span>';
+      if (isDepleted) {
+        badge = lowStock
+          ? '<span class="badge b-muted">DEPLETED</span> <span class="badge b-bad">REORDER NOW</span>'
+          : '<span class="badge b-muted">DEPLETED</span>';
+      } else if (lowStock && expiring) {
+        badge = '<span class="badge b-bad">REORDER + EXPIRING</span>';
+      } else if (lowStock) {
+        badge = '<span class="badge b-bad">REORDER NOW</span>';
+      } else if (expiring) {
+        badge = '<span class="badge b-warn">EXPIRING SOON</span>';
+      }
+
+      const totalNote = batchCount > 1 ? `<br><small style="color:#64748B;">Total: ${combinedStock}</small>` : '';
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><small style="color:#64748B;">${item.id}</small><br><strong>${item.name}</strong></td><td><span class="badge b-blue">${item.branch}</span></td><td><strong>${item.stock}</strong> / ${item.reorder}${totalNote}</td><td>${item.expiry}</td><td>${badge}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderClaims() {
+    const br = getSelectedBranch();
+    const tbody = document.getElementById('claimTable');
+    tbody.innerHTML = '';
+    const list = br === 'ALL' ? claims : claims.filter(c => c.branch === br);
+    let sum = 0, blocked = 0;
+    list.forEach(c => {
+      sum += c.amt; if (!c.complete) blocked++;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${c.id}</td><td><strong>${c.name}</strong><br>${c.branch}</td><td>${c.payer}</td><td>${c.amt}</td><td><span class="badge ${c.complete?'b-ok':'b-bad'}">${c.status}</span></td>`;
+      tbody.appendChild(tr);
+    });
+    if (!list.length) tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94A3B8;">No claims found.</td></tr>';
+    document.getElementById('totalTakings').textContent = 'RM ' + sum.toLocaleString();
+    document.getElementById('blockedCount').textContent = blocked + (blocked === 1 ? ' Claim' : ' Claims');
+  }
+
+  function renderStaff() {
+    const br = getSelectedBranch();
+    const tbody = document.getElementById('staffTable');
+    tbody.innerHTML = '';
+    const list = br === 'ALL' ? staffList : staffList.filter(s => s.branch === br);
+    if (!list.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#94A3B8;">No staff accounts found.</td></tr>'; return; }
+    list.forEach(s => {
+      const isBad = s.status.includes('EXPIRED') || s.status.includes('REVOKED');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td><strong>${s.name}</strong><br>${s.role}</td><td>${s.branch}</td><td>${s.expiry}</td><td><span class="badge ${isBad?'b-bad':'b-ok'}">${s.status}</span></td><td>${s.expiry==='Permanent' ? '—' : (isBad ? 'Locked' : `<button class="btn-danger" onclick="revokeUser('${s.id}')">Revoke</button>`)}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  window.onload = () => {
+    updateDoctors('aBranch', 'aDoc');
+    updateDoctors('pBranch', 'pDoc');
+    resetRxRows();
+    renderAll();
+    const saved = localStorage.getItem('ksb_sheet_script_url');
+    if (saved) { document.getElementById('scriptUrl').value = saved; updateSyncBadge(true); }
+  };
+
+  function saveScriptUrl() {
+    const url = document.getElementById('scriptUrl').value.trim();
+    if (!url) { localStorage.removeItem('ksb_sheet_script_url'); updateSyncBadge(false); showToast('Disconnected from cloud sync.'); return; }
+    localStorage.setItem('ksb_sheet_script_url', url);
+    updateSyncBadge(true);
+    showToast('Cloud sync connected.');
+  }
+
+  function updateSyncBadge(connected) {
+    const el = document.getElementById('syncStatus');
+    el.className = connected ? 'badge b-ok' : 'badge b-warn';
+    el.textContent = connected ? 'Cloud Sync Active' : 'Offline Mode';
+  }
+
+  function switchTab(id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('#staffSubnav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    document.getElementById('btn-' + id).classList.add('active');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.style.display = 'block';
+    setTimeout(() => t.style.display = 'none', 4500);
+  }
+
+  async function syncToGoogleSheet(payload) {
+    const url = localStorage.getItem('ksb_sheet_script_url');
+    if (!url) return false;
+    try {
+      await fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+      return true;
+    } catch (err) { return false; }
+  }
+
+  async function addAppointment(e, source) {
+    e.preventDefault();
+    const p = source === 'patient' ? 'p' : 'a';
+    const id = 'APT-00' + apptCount++;
+    const ic = document.getElementById(p+'IC').value, name = document.getElementById(p+'Name').value;
+    const phone = document.getElementById(p+'Phone').value, branch = document.getElementById(p+'Branch').value;
+    const doc = document.getElementById(p+'Doc').value, date = document.getElementById(p+'Date').value;
+    const time = document.getElementById(p+'Time').value, panel = document.getElementById(p+'Panel').value;
+    const remind = document.getElementById(p+'Remind').checked ? 'Yes' : 'No';
+
+    appointments.unshift({ id, date, time, branch, doc, ic, name, remind });
+    renderAppointments();
+    const synced = await syncToGoogleSheet({ action: 'append', sheet: 'Appointments', row: [id, date, time, branch, ic, name, phone, doc, panel, remind, 'Confirmed'] });
+    showToast(source === 'patient' ? `Appointment confirmed (${id}).` : (synced ? `Appointment ${id} saved.` : `Appointment ${id} saved locally.`));
+    e.target.reset();
+    updateDoctors(p+'Branch', p+'Doc');
+  }
+
+  function deductStockFEFO(branch, medName, qty) {
+    let remaining = qty;
+    const batches = inventory
+      .filter(m => m.branch === branch && m.name.toLowerCase() === medName.toLowerCase() && m.stock > 0)
+      .sort((a, b) => a.expiry.localeCompare(b.expiry));
+    const deductedFrom = [];
+    for (const batch of batches) {
+      if (remaining <= 0) break;
+      const take = Math.min(batch.stock, remaining);
+      batch.stock -= take;
+      remaining -= take;
+      deductedFrom.push(`${batch.id} (-${take})`);
+    }
+    return deductedFrom;
+  }
+
+  async function addEHR(e) {
+    e.preventDefault();
+    const id = 'EHR-00' + ehrCount++;
+    const ic = document.getElementById('eIC').value, name = document.getElementById('eName').value;
+    const branch = document.getElementById('eBranch').value;
+    const test = document.getElementById('eTestSel').value === '__OTHER__' ? document.getElementById('eTestOther').value.trim() : document.getElementById('eTestSel').value;
+    const diag = document.getElementById('eDiagSel').value === '__OTHER__' ? document.getElementById('eDiagOther').value.trim() : document.getElementById('eDiagSel').value;
+    const today = getTodayStr();
+
+    const medMap = {};
+    document.querySelectorAll('#rxRowsContainer .rx-row').forEach(row => {
+      const med = row.querySelector('.rx-med-select').value;
+      const qty = parseInt(row.querySelector('.rx-qty-input').value, 10) || 0;
+      if (med && med !== 'None' && qty > 0) {
+        medMap[med] = (medMap[med] || 0) + qty;
+      }
+    });
+
+    const items = Object.keys(medMap).map(medName => ({ medName, qty: medMap[medName] }));
+    const totalQty = items.reduce((s, it) => s + it.qty, 0);
+    const medSummary = items.length > 0 ? items.map(it => `${it.medName} (x${it.qty})`).join(', ') : 'None';
+
+    let fefoLogs = [];
+    items.forEach(it => {
+      const log = deductStockFEFO(branch, it.medName, it.qty);
+      if (log.length) fefoLogs.push(`${it.medName}: ${log.join(' + ')}`);
+    });
+    renderInventory();
+    refreshAllRxDropdowns();
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${today}</td><td><strong>${name}</strong><br>${ic}</td><td><span class="badge b-blue">${branch}</span></td><td>${test}<br><em>Rx: ${medSummary}</em></td><td><span class="badge b-ok">Shared</span></td>`;
+    document.getElementById('ehrTable').prepend(tr);
+
+    const synced = await syncToGoogleSheet({
+      action: 'ehr_and_deduct_multi',
+      sheet: 'Shared_EHR',
+      row: [id, today, ic, name, branch, test, diag, medSummary, totalQty, 'Shared Across 7 Branches'],
+      branch: branch,
+      items: items
+    });
+
+    const fefoMsg = fefoLogs.length ? ` | Dispensed: ${fefoLogs.join('; ')}` : '';
+    showToast((synced ? `Record ${id} saved.` : `Record ${id} saved locally.`) + fefoMsg);
+    e.target.reset();
+    document.getElementById('eBranch').value = branch;
+    ['eTestOther','eDiagOther'].forEach(x => document.getElementById(x).style.display = 'none');
+    resetRxRows();
+  }
+
+  function filterEHR() {
+    const q = document.getElementById('ehrSearch').value.toLowerCase();
+    document.querySelectorAll('#ehrTable tr').forEach(tr => tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none');
+  }
+
+  async function addMedication(e) {
+    e.preventDefault();
+    const selVal = document.getElementById('mNameSelect').value;
+    const name = (selVal === '__NEW__') ? document.getElementById('mNameNew').value.trim() : selVal;
+    if (!name) return;
+
+    const branch = document.getElementById('mBranch').value;
+    const addQty = parseInt(document.getElementById('mStock').value, 10);
+    const reorder = parseInt(document.getElementById('mReorder').value, 10) || 15;
+    const expiry = document.getElementById('mExpiry').value;
+
+    if (selVal === '__NEW__') {
+      const mSel = document.getElementById('mNameSelect');
+      if (![...mSel.options].some(o => o.value.toLowerCase() === name.toLowerCase())) {
+        const opt1 = document.createElement('option'); opt1.value = name; opt1.textContent = name;
+        mSel.insertBefore(opt1, mSel.lastElementChild);
+      }
+    }
+
+    const existingBatch = inventory.find(m =>
+      m.name.toLowerCase() === name.toLowerCase() &&
+      m.branch === branch &&
+      m.expiry === expiry
+    );
+
+    let msg = '';
+    let newBatchId = 'MED-' + String(medCount).padStart(3, '0');
+    if (existingBatch) {
+      existingBatch.stock += addQty;
+      existingBatch.reorder = reorder;
+      msg = `Updated batch ${existingBatch.id} (+${addQty} → ${existingBatch.stock} boxes).`;
+    } else {
+      medCount++;
+      inventory.push({ id: newBatchId, name, branch, stock: addQty, reorder, expiry });
+      msg = `Recorded new batch ${newBatchId} (${name}, ${addQty} boxes).`;
+    }
+    renderInventory();
+    refreshAllRxDropdowns();
+
+    await syncToGoogleSheet({
+      action: 'restock_batch',
+      sheet: 'Pharmacy_Stock',
+      medId: newBatchId,
+      medName: name,
+      branch: branch,
+      addQty: addQty,
+      reorder: reorder,
+      expiry: expiry
+    });
+    showToast(msg);
+    e.target.reset();
+    document.getElementById('mBranch').value = branch;
+    toggleNewMedMode();
+  }
+
+  async function addClaim(e) {
+    e.preventDefault();
+    const btn = document.getElementById('claimSubmitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Uploading documents...';
+
+    const id = 'CLM-00' + claimCount++;
+    const name = document.getElementById('cName').value, branch = document.getElementById('cBranch').value;
+    const payer = document.getElementById('cPayer').value, amt = parseFloat(document.getElementById('cAmt').value);
+
+    const [fIC, fGL, fRx, fInv] = await Promise.all([
+      readFileAsBase64('fileIC'),
+      readFileAsBase64('fileGL'),
+      readFileAsBase64('fileRx'),
+      readFileAsBase64('fileInv')
+    ]);
+
+    const count = [fIC, fGL, fRx, fInv].filter(Boolean).length;
+    const complete = (count === 4);
+    const status = complete ? 'READY TO SUBMIT (4/4 Files)' : `BLOCKED (${count}/4 Files Uploaded)`;
+
+    document.getElementById('claimWarning').style.display = complete ? 'none' : 'block';
+    document.getElementById('claimSuccess').style.display = complete ? 'block' : 'none';
+
+    claims.unshift({ id, name, branch, payer, amt, complete, status });
+    renderClaims();
+
+    const synced = await syncToGoogleSheet({
+      action: 'insurance_with_files',
+      sheet: 'Insurance_Claims',
+      claimId: id,
+      date: getTodayStr(),
+      branch: branch,
+      patientName: name,
+      payer: payer,
+      amount: amt,
+      complete: complete ? 'Yes' : 'No',
+      status: status,
+      files: { ic: fIC, gl: fGL, rx: fRx, inv: fInv }
+    });
+
+    btn.disabled = false;
+    btn.textContent = 'Submit Claim';
+    showToast(synced ? `Claim ${id} submitted (${count}/4 documents).` : `Claim ${id} saved locally.`);
+    e.target.reset();
+  }
+
+  async function addStaff(e) {
+    e.preventDefault();
+    const id = 'USR-00' + staffCount++;
+    const name = document.getElementById('sName').value, role = document.getElementById('sRole').value;
+    const branch = document.getElementById('sBranch').value, expiry = document.getElementById('sExpiry').value;
+    const expired = new Date(expiry) < new Date(getTodayStr());
+    const status = expired ? 'AUTO-EXPIRED' : 'ACTIVE';
+    staffList.unshift({ id, name, role, branch, expiry, status });
+    renderStaff();
+    const synced = await syncToGoogleSheet({ action: 'append', sheet: 'Staff_Access', row: [id, name, role, branch, expiry, status] });
+    showToast(synced ? `Account ${name} created.` : `Account ${name} saved locally.`);
+    e.target.reset();
+  }
+
+  function revokeUser(id) {
+    const u = staffList.find(s => s.id === id);
+    if (u) u.status = 'REVOKED';
+    renderStaff();
+    showToast('Account access revoked.');
+  }
+
+  function sendPatientOTP() {
+    document.getElementById('pOtpBox').style.display = 'block';
+    showToast('Verification code sent.');
+  }
+
+  function verifyPatientOTP() {
+    if (document.getElementById('pOtpInput').value.trim() === '482910') {
+      document.getElementById('pOtpGate').style.display = 'none';
+      document.getElementById('pResTable').style.display = 'block';
+      showToast('Identity verified.');
+    } else {
+      showToast('Invalid verification code.');
+    }
+  }
+</script>
+</body>
+</html>
